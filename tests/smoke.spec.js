@@ -19,7 +19,7 @@ import logger from '../utils/logger';
 //tells Playwright to run the tests inside that describe block in parallel instead of one after another.
 // test.describe.configure({mode: 'parallel'});
 
-import {loginHelper} from '../utils/loginHelper.js'
+import { loginHelper } from '../utils/loginHelper.js'
 
 //--importing the test data from saude-demo-data.json
 //From tests/smoke.spec.js go one level up from tests, then into testdata
@@ -316,7 +316,7 @@ test("TC014: Handling Java script confirm pop-up - cancel", async ({ browser }) 
     await page.locator("//button[contains(@onclick,'jsConfirm')]").click();
     await expect(page.locator("//p[text() = 'You clicked: Cancel']")).toHaveText("You clicked: Cancel");
     await expect(page.locator("//p[@id= 'result']")).toContainText("Cancel");
-})  
+})
 
 
 test("TC015: Handling Java script prompt alert", async ({ browser }) => {
@@ -594,8 +594,8 @@ test("TC025: @scroll Handling horizontal scroll from left to right in playwright
     //  scrollBy(x, y) moves relative to the current position.
     // 800 → scroll right by 800 pixels
     // 0 → don't scroll vertically
-            await page.evaluate(() => window.scrollBy(1000, 0));
-        await page.evaluate(() => window.scrollTo(500, 0));
+    await page.evaluate(() => window.scrollBy(1000, 0));
+    await page.evaluate(() => window.scrollTo(500, 0));
     await page.evaluate(() => window.scrollBy(1000, 0));
     await page.waitForTimeout(3000);
     //Go to an absolute position
@@ -1108,14 +1108,15 @@ test('TC048: @saucedemoexcellogin login with valid user from Excel', async ({ pa
 test("TC049: @postapi Post request using Playwright API testing", async ({ request }) => {
 
     const requestPayload = {
-        name: "Avi",
-        job: "test"
+        "name": "Avi",
+        "job": "test"
     };
 
     const response = await request.post("https://reqres.in/api/users", {
         data: requestPayload,
         headers: {
-            Accept: "application/json"
+            "Content-Type": "application/json",
+            "Accept": "application/json"
         }
     });
 
@@ -1123,7 +1124,9 @@ test("TC049: @postapi Post request using Playwright API testing", async ({ reque
     console.log("Status Text:", response.statusText());
 
     expect(response.status()).toBe(201);
+    //	Value is truthy, i.e. not false, 0, null, etc.
     expect(response.ok()).toBeTruthy();
+    expect(response).toBeOK();
 
     const responseBody = await response.json();
 
@@ -1183,12 +1186,12 @@ test('TC050: @railyatri To verify', async ({ page }) => {
     //GeCreates a Date object representing the current date and time.
     //Example: October 16, 2026.
     const tomorrow = new Date();
-//    getDate() returns the current day of the month: 16.
-//     + 1 adds one day: 17.
-//     setDate(17) updates the date to tomorrow.
+    //    getDate() returns the current day of the month: 16.
+    //     + 1 adds one day: 17.
+    //     setDate(17) updates the date to tomorrow.
     tomorrow.setDate(tomorrow.getDate() + 1)
-//getDate() returns the day of the month as a number: 17.
-//toString() converts the number into a string: "17".
+    //getDate() returns the day of the month as a number: 17.
+    //toString() converts the number into a string: "17".
     const tomorrowDay = tomorrow.getDate().toString();
     console.log(`tomorrowDay: ${tomorrowDay}`);
     //normalize-space() is an XPath function used to remove unnecessary whitespace from text.
@@ -1200,7 +1203,7 @@ test('TC050: @railyatri To verify', async ({ page }) => {
     await tomorrowButton.click();
     //regular expression - performs a pattern match
     await expect(page.locator('#trainDatepicker')).toHaveValue(/17 Oct/);
-    await page.getByRole('button',{name:'Search train', exact: true}).dblclick();
+    await page.getByRole('button', { name: 'Search train', exact: true }).dblclick();
     await page.locator('input#trainField').first().click();
     await page.locator('input#trainField').first().fill('Avi');
     await page.locator('input#trainField').first().clear();
@@ -1543,7 +1546,8 @@ test('TC063: @fulfill route.fulfill + waitForResponse + Promise.all', async ({ p
         // Mock the API response
         await route.fulfill({
             status: 200,
-            contentType: 'application/json',
+            // ContentType: 'application/json',
+            Accept: 'application/json',
             body: JSON.stringify({
                 page: 1,
                 data: [
@@ -1663,9 +1667,9 @@ test('TC066: @routeabort Simulate network failure', async ({ page }) => {
 
 
 test('TC067: @loginhelper login using helper function', async ({ page }) => {
-await page.goto(process.env.BaseUrl);
-await loginHelper(page, process.env.user_name, process.env.password);
-await expect(page).toHaveURL(/inventory/);
+    await page.goto(process.env.BaseUrl);
+    await loginHelper(page, process.env.user_name, process.env.password);
+    await expect(page).toHaveURL(/inventory/);
 });
 
 
@@ -1690,15 +1694,351 @@ test('TC068: @railyatriutils To verify date generation from utils', async ({ pag
 })
 
 test('TC068: @networkcapture Capture network requests and responses', async ({ page }) => {
-  page.on('request', async request => {
-    console.log('Request URL:', request.url());
-    console.log('Request Method:', request.method());
-  });
+    page.on('request', async request => {
+        console.log('Request URL:', request.url());
+        console.log('Request Method:', request.method());
+    });
 
-  page.on('response', async response => {
-    console.log('Response URL:', response.url());
-    console.log('Status:', response.status());
-  });
+    page.on('response', async response => {
+        console.log('Response URL:', response.url());
+        console.log('Status:', response.status());
+    });
 
-  await page.goto('https://www.saucedemo.com/');
+    await page.goto('https://www.saucedemo.com/');
+});
+
+test('TC069: @networkcapture1 Capture network requests and responses using waitForRequest & waitForResponse', async ({ page }) => {
+
+    // Register listeners to capture network requests
+    page.on('request', request => {
+        console.log('Request URL:', request.url());
+        console.log('Request Method:', request.method());
+    });
+
+    // Register listeners to capture network responses
+    page.on('response', response => {
+        console.log('Response URL:', response.url());
+        console.log('Status:', response.status());
+    });
+
+    // Start waiting for a specific request before navigation
+    const [request, response] = await Promise.all([
+        page.waitForRequest(request =>
+            request.url().includes('saucedemo.com')
+        ),
+
+        page.waitForResponse(response =>
+            response.url().includes('saucedemo.com')
+        ),
+        page.goto('https://www.saucedemo.com/')
+    ])
+
+    // Print the captured request and response details
+    console.log('Captured Request URL:', request.url());
+    console.log('Captured Request Method:', request.method());
+
+    console.log('Captured Response URL:', response.url());
+    console.log('Captured Response Status:', response.status());
+
+});
+
+
+//within() - Combine two locators you already have - reading in the natural order. "this button, within that dialog"
+//within() lets you find a child element within a specified parent locator
+//One key advantage of within() is that relative locators such as .nth() are evaluated separately within each matched parent.
+test('TC070: @within test for locator.within()', async ({ page }) => {
+
+    await page.goto(process.env.BaseUrl);
+    await page.locator("//input[@id='user-name']").fill(process.env.user_name);
+    await page.locator("//input[@placeholder='Password']").fill(process.env.password);
+    await page.locator("//input[@name='login-button']").click();
+    await page.locator('#react-burger-menu-btn').click();
+    //Before
+    // const menuList = page.locator('.bm-item-list');
+    // await menuList.getByRole('link', {name: 'About'}).click();
+
+    //or , with an existing locator(parent-first order)
+    // await menuList.locator('#about_sidebar_link').click();
+
+    //After using locator.within()
+    const menuList = page.locator('.bm-item-list');
+    const aboutLink = page.getByRole('link', { name: 'About' });
+    //within() - Combine two locators you already have - reading in the natural order
+    // "this button, within that dialog"
+    await aboutLink.within(menuList).click();
+})
+
+
+test('TC072: @withinNth Another example with HTML tables', async ({ page }) => {
+    await page.goto('https://www.w3schools.com/html/html_tables.asp');
+    //before
+    const tableRow = page.locator("table[class='ws-table-all'] tr:nth-child(2)");
+    await expect(tableRow).toContainText('Germany');
+
+    // .nth(1) is zero-based, while CSS :nth-child(2) is one-based and counts an element's position among its siblings. 
+    // They select the second row in the example, but their indexing rules are different.
+    //After using locator.within()
+    const tableRows = page.locator("table[class='ws-table-all'][id='customers']");
+    const tableRowTwo = page.locator("tr").nth(1).within(tableRows)
+    await expect(tableRowTwo).toBeVisible();
+    console.log(await tableRowTwo.textContent());
+    console.log(await tableRowTwo.innerText());
+})
+
+test('TC073: @selectdrop Selectdropdown practice', async ({ page }) => {
+    await page.goto('https://automationtesting.co.uk/dropdown.html#');
+    const dropdown = page.getByRole('combobox');
+    await dropdown.selectOption('bmw');
+    await page.waitForTimeout(4000);
+    await dropdown.selectOption({ label: 'Honda' });
+    await page.waitForTimeout(4000);
+    await dropdown.selectOption({ index: 5 });
+})
+
+test('TC074: @multidrop standard Multi Selectdropdown practice as listbox', async ({ page }) => {
+    await page.goto('https://demoqa.com/select-menu');
+    // const multiDropdown = page.locator('#cars');
+    console.log(await page.getByRole('listbox').count());
+    const multiDropdown = page.getByRole('listbox');
+    await page.pause();
+    await multiDropdown.selectOption(['volvo', 'saab', 'opel']);
+})
+
+test('TC075: @custmultidrop customized Multi Selectdropdown practice without select tag', async ({ page }) => {
+    await page.goto('https://www.htmlelements.com/demos/dropdownlist/multiple-selection/index.htm');
+    const multiDropdown = page.getByRole('button', { name: 'Select items' });
+    await multiDropdown.click();
+    await page.pause();
+    await page.getByText('Breve').click();
+    await page.getByText('Cortado').click();
+})
+
+test('TC076: @dropdownstest customized Multi Selectdropdown practice without select tag', async ({ page }) => {
+    await page.goto('https://toscaautomation.com/practice/lists-and-dropdowns/?utm_source=chatgpt.com');
+
+    //Single select
+    await page.getByRole('button', { name: 'Choose one' }).click();
+    await page.getByText('Playwright').click();
+    await expect(page.locator('button#single-toggle')).toHaveText('Playwright');
+
+    await page.pause();
+    //multi-select
+    console.log(await page.getByRole('listbox').count());
+
+    await page.getByRole('listbox').nth(0).waitFor();
+    const multiSelect = page.getByRole('listbox').nth(0)
+
+
+    await multiSelect.getByText('CI/CD integration').click();
+    await multiSelect.getByText('Visual testing').click();
+    await multiSelect.getByText('API testing').click();
+
+    //Since you're selecting an option from a custom multi-select listbox, use its accessible role and name.
+    await multiSelect.getByRole('option', { name: 'CI/CD integration' }).click();
+    await multiSelect.getByRole('option', { name: 'Visual testing' }).click();
+    await multiSelect.getByRole('option', { name: 'API testing' }).click();
+
+    //native multi-select
+    const nativeMulti = page.getByTestId('native-multiselect')
+    await nativeMulti.selectOption('functional');
+    await nativeMulti.selectOption({ label: 'Exploratory testing' });
+    await nativeMulti.selectOption({ index: 4 });
+})
+
+
+test('TC075: @multidropdownstest ', async ({ page }) => {
+    await page.goto('https://qaplayground.com/practice/dropdowns?utm_source=chatgpt.com');
+    //Select Fruit by Visible Text
+    const fruitDropdown = page.getByRole('combobox', { name: 'Select Fruit', exact: true })
+    await fruitDropdown.selectOption('orange');
+    await expect(page.getByTestId('result-s01')).toContainText('Orange');
+
+
+    //Multi-Select Superheroes
+    const superDropdown = page.getByTestId('heroSelect');
+    await superDropdown.selectOption(['ant-man', 'the-avengers']);
+
+    //Custom Dropdown Listbox
+    // await page.getByRole('button', {name:'Choose priority', exact: true}).click();
+    await page.getByTestId('priorityDropdownTrigger').click();
+    // await page.getByRole('button', {name:'Medium Priority', exact: true}).click();
+    await page.locator("button[data-priority-id='priority-medium']").click();
+
+    //Searchable City Combobox
+    //  await page.getByRole('listbox', {name:'Search city', exact: true}).click();
+    //  await page.getByRole('button', {name:'Bengaluru', exact: true}).click();
+    await page.getByTestId('citySearch').click();
+    await page.locator("button[data-city-id='city-bengaluru']").click();
+
+})
+
+
+test('TC076: @screenshot ', async ({ page }) => {
+    await page.goto('https://www.saucedemo.com/');
+    await page.screenshot({ path: "screenshots/saucedemopage.png", fullpage: true });
+    await page.getByTestId('login-button').screenshot({ path: "screenshots/loginbutton.png" });
+})
+
+
+//Browser authentication state & reuse sessions
+test('TC077: @saveauthbrowstate Login and save authentication state', async ({ page }) => {
+    // await page.pause();
+    await page.goto(process.env.BaseUrl);
+    await page.locator("//input[@id='user-name']").fill(process.env.user_name);
+    await page.locator("//input[@placeholder='Password']").fill(process.env.password);
+    await page.locator("//input[@name='login-button1']").click();
+    // Verify successful login
+    await expect(page).toHaveURL(/inventory\.html/);
+    // Save browser authentication state
+    await page.context().storageState({
+        path: 'playwright/.auth/user.json'
+    });
+    logger.info('Authentication state saved successfully');
+})
+
+test('TC078: @authreuse Reuse saved authentication browser state', async ({ browser }) => {
+
+    const context = await browser.newContext({
+        storageState: 'playwright/.auth/user.json'
+    });
+    const page = await context.newPage();
+    await page.goto('https://www.saucedemo.com/inventory.html');
+    await page.waitForURL(/inventory/);
+
+    await expect(page).toHaveURL(/inventory\.html/);
+
+    await expect(page.getByText('Products', { exact: true })).toBeVisible();
+
+    console.log('Login successful using saved authentication state');
+});
+//or with try & finally block to ensure context closure
+// test('TC078: @authreuse Reuse saved authentication browser state', async ({ browser }) => {
+//     const context = await browser.newContext({
+//         storageState: 'playwright/.auth/user.json'
+//     });
+
+//     try {
+//         const page = await context.newPage();
+
+//         // Navigate directly to the page that requires authentication
+//         await page.goto('https://www.saucedemo.com/inventory.html');
+
+//         await expect(page).toHaveURL(/inventory\.html/);
+//         await expect(page.getByText('Products', { exact: true })).toBeVisible();
+//     } finally {
+//         await context.close();
+//     }
+// });
+
+
+test('TC079: @multiplefileupload Handle multiple file uploads', async ({ page }) => {
+    await page.goto('https://www.playwrightautomation.com/practice.html');
+    const multipleFileInput = page.locator('input#upload-multiple');
+    await multipleFileInput.waitFor({ state: 'visible' });
+    await multipleFileInput.scrollIntoViewIfNeeded();
+    // const filesToUpload =  [
+    //     'testdata/sample.txt',
+    //     'testdata/exceltestdata.xlsx',
+    //     'testdata/sauce-demo-user.json'
+    // ];
+    // Define file paths relative to the project root
+    //path.resolve() - in JavaScript converts a path into an absolute file path. In Playwright, it is useful when uploading files, downloading files, or reading test data.
+    // This converts the relative path to an absolute path before passing it to Playwright
+    //path.resolve() does not check whether the file exists. It constructs the absolute path.
+    const filesToUpload = [
+        path.resolve('testdata/sample.txt'),
+        path.resolve('testdata/exceltestdata.xlsx'),
+        path.resolve('testdata/sauce-demo-user.json')
+    ];
+
+    await multipleFileInput.setInputFiles(filesToUpload);
+
+    await expect(page.locator('p#upload-multiple-status')).toContainText(/Files Uploaded Successfully/);
+});
+
+
+test('TC080: @pagelaunch Launch the page directly from browser context as browser.newPage()', async ({ browser }) => {
+    const page = await browser.newPage();
+    await page.goto('https://www.playwrightautomation.com/practice.html');
+
+
+});
+
+test('TC081: @bearertoken Bearer Token validation', async ({ request }) => {
+
+    // Example token for testing HTTP headers
+    const token = 'practice-test-token';
+
+    // Send an API request with the Bearer token
+    const response = await request.get('https://httpbin.org/bearer', {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    // Validate the response
+    expect(response.status()).toBe(200);
+
+    expect (response.ok()).toBeTruthy();
+    expect(response).toBeOK();
+
+    const data = await response.json();
+// 1. Print the JavaScript object
+console.log(data);
+
+// 2. Print the object as formatted JSON
+console.log(JSON.stringify(data, null, 2));
+
+// 3. Access the token directly from the object
+console.log(data.token);
+
+// 4. Convert the object to a JSON string
+const jsonDat = JSON.stringify(data);
+console.log(jsonDat);
+
+// 5. Parse the JSON string back into an object
+const parsedData = JSON.parse(jsonDat);
+console.log(parsedData.token);
+
+
+    expect(data.authenticated).toBe(true);
+    expect(data.token).toBe(token);
+
+    console.log('Bearer token authentication validated successfully');
+
+});
+
+//Demo test not a actual working example
+test('TC082: @bearertokentest Bearer Token validation', async ({ request }) => {
+
+    // Step 1: Authenticate and obtain a token
+    const loginResponse = await request.post(
+        'https://your-api-url.com/auth/login',
+        {
+            data: {
+                username: process.env.API_USERNAME,
+                password: process.env.API_PASSWORD
+            }
+        }
+    );
+
+    expect(loginResponse.ok()).toBeTruthy();
+
+    const loginData = await loginResponse.json();
+    const token = loginData.accessToken;
+
+    expect(token).toBeTruthy();
+
+    // Step 2: Send the token to a protected endpoint
+    const response = await request.get(
+        'https://your-api-url.com/api/protected',
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    expect(response.status()).toBe(200);
+
 });

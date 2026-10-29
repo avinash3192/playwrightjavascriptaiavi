@@ -29,7 +29,7 @@ export default defineConfig({
   //  reporter: 'html',
   reporter: [['html'], ['line'], ['allure-playwright']],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  //   workers: 6,
+    // workers: 2,
   //workers: 3, means that three worker processes will be used to run the tests in parallel. This can help speed up test execution by running multiple tests simultaneously.
   // retries: 1,
   //retries: 1, means that each test will be retried once if it fails. This can help reduce the impact of flaky tests and improve the overall reliability of the test suite.
@@ -44,10 +44,12 @@ export default defineConfig({
 
 
   use: {
+    //headless: process.env.CI ? true : false,
     headless: false,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     testIdAttribute: 'id',
+    // storageState: 'playwright/.auth/user.json',
     //headless = false, means that the browser will be launched in a visible window, allowing you to see the test execution in real-time. This can be useful for debugging and understanding how the tests interact with the application.    
     // screenshot: 'only-on-failure', means that a screenshot will be taken only when a test fails. This can be useful for debugging and understanding why a test failed.
     // video: 'retain-on-failure', means that a video recording of the test execution will be retained only when a test fails. This can also be useful for debugging and understanding why a test failed.

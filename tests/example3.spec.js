@@ -1,6 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
-
+// test.describe.configure({mode:'parallel'})
 test.only('has title 3', async ({ page }) => {
   await page.goto('https://playwright.dev/');
 
