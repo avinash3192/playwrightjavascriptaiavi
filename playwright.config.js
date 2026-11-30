@@ -29,7 +29,7 @@ export default defineConfig({
   //  reporter: 'html',
   reporter: [['html'], ['line'], ['allure-playwright']],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-    // workers: 2,
+    // workers: 2,  
   //workers: 3, means that three worker processes will be used to run the tests in parallel. This can help speed up test execution by running multiple tests simultaneously.
   // retries: 1,
   //retries: 1, means that each test will be retried once if it fails. This can help reduce the impact of flaky tests and improve the overall reliability of the test suite.
@@ -48,7 +48,8 @@ export default defineConfig({
     headless: false,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    testIdAttribute: 'id',
+    testIdAttribute: 'data-testid',
+    // testIdAttribute: 'id',
     // storageState: 'playwright/.auth/user.json',
     //headless = false, means that the browser will be launched in a visible window, allowing you to see the test execution in real-time. This can be useful for debugging and understanding how the tests interact with the application.    
     // screenshot: 'only-on-failure', means that a screenshot will be taken only when a test fails. This can be useful for debugging and understanding why a test failed.
@@ -71,7 +72,12 @@ export default defineConfig({
     //navigationTimeout means that the maximum time allowed for a page navigation to complete is set to 30 seconds.
     // navigationTimeout: 30 * 1000
   },
-
+webServer: {
+    command: 'node demo/server.js',
+    url: 'http://127.0.0.1:3000/customers/101',
+    reuseExistingServer: true,
+    timeout: 30000
+},
   /* Configure projects for major browsers */
   projects: [
     {
@@ -79,10 +85,10 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
 
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
 
     // {
     //   name: 'webkit',

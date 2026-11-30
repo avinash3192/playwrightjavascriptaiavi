@@ -14,6 +14,7 @@ import 'dotenv/config';
 //  ↓
 // page.goto(process.env.BaseUrl)
 //.. → go one folder up from tests, utils → enter the utils folder,logger → load logger.js
+// import logger from '../utils/logger.js';
 import logger from '../utils/logger';
 
 //tells Playwright to run the tests inside that describe block in parallel instead of one after another.
@@ -40,8 +41,9 @@ import { getTomorrowDate } from '../utils/reusableUtils.js';
 // })
 
 // Anonymous arrow function - recommended 
-test("TC001: Login to saucedemo application", async ({ page }) => {
-    await page.goto(process.env.BaseUrl);
+test("TC001: @simpletest Login to saucedemo application", async ({ page }) => {
+    // await page.goto(process.env.BaseUrl);
+    await page.goto(process.env.environments.qa.baseURL);
     logger.info("our first log for our playwright test with info level");
     logger.warn("our first log for our playwright test with warn level");
     logger.error("our first log for our playwright test with error level");
@@ -1039,7 +1041,7 @@ test("TC043: scrollIntoViewIfNeeded() method in playwright", async ({ page }) =>
     logger.info("waited for 3 seconds");
 })
 
-test.only("@smoke TC044: Handling vertical scroll or scroll up/down in playwright using page.mouse.wheel", async ({ page }) => {
+test("@smoke TC044: Handling vertical scroll or scroll up/down in playwright using page.mouse.wheel", async ({ page }) => {
     await page.goto("https://www.saucedemo.com/");
     await expect(page).toHaveTitle("Swag Labs");
     await page.locator("#user-name").fill("standard_user");
@@ -1056,7 +1058,7 @@ test.only("@smoke TC044: Handling vertical scroll or scroll up/down in playwrigh
 })
 
 
-test.only("TC045: Handling horizontal scroll from left to right in playwright using page.mouse.wheel function", async ({ page }) => {
+test("TC045: Handling horizontal scroll from left to right in playwright using page.mouse.wheel function", async ({ page }) => {
     await page.goto("data:text/html,<html><body style='margin:0'><div style='width:2000px;height:200px;background:linear-gradient(to right, red, blue);'></div></body></html>");
     await page.waitForTimeout(3000);
     //Scroll right 1000 px
@@ -1074,7 +1076,7 @@ test.only("TC045: Handling horizontal scroll from left to right in playwright us
 })
 
 
-test('TC046: @regression Sandeep: logs in to Sauce Demo with JSON test data', async ({ page }) => {
+test('TC046: @regressionsauce Sandeep: logs in to Sauce Demo with JSON test data', async ({ page }) => {
     await page.goto(sauceDemoData.url.staging);
     await page.getByTestId('user-name').fill(sauceDemoData.validUser.username);
     await page.getByTestId('password').fill(sauceDemoData.validUser.password);
@@ -1951,6 +1953,8 @@ test('TC079: @multiplefileupload Handle multiple file uploads', async ({ page })
         path.resolve('testdata/sauce-demo-user.json')
     ];
 
+        // const filesToUpload = path.resolve('testdata/sample.txt')
+
     await multipleFileInput.setInputFiles(filesToUpload);
 
     await expect(page.locator('p#upload-multiple-status')).toContainText(/Files Uploaded Successfully/);
@@ -2042,3 +2046,77 @@ test('TC082: @bearertokentest Bearer Token validation', async ({ request }) => {
     expect(response.status()).toBe(200);
 
 });
+
+
+
+test("TC083: @allcontent allTextContent(), all() & allInnerText functions which returns arrays using playwright", async ({ page }) => {
+    await page.goto("https://www.saucedemo.com/");
+    await expect(page).toHaveTitle(/Swag Labs/);
+    await page.locator("//input[@id='user-name']").fill('standard_user');
+    await expect(page.locator("//input[@id='user-name']")).toHaveValue("standard_user");
+    await page.locator("//input[@placeholder='Password']").fill('secret_sauce');
+    await page.locator("//input[@name='login-button']").click();
+    await expect(page).toHaveURL(/inventory\.html/);
+    const inventoryItemCount = await page.locator("div.inventory_item").count();
+    console.log(inventoryItemCount);
+    const inventoryItemList = page.locator("div.inventory_item");
+    //allTextContents() = Returns an array of raw text contents
+    const allTextArray = await inventoryItemList.allTextContents();
+    console.log("-----------------allTextContents()--------");
+    console.log(allTextArray);
+
+    //allInnerTexts() = Returns an array of visible text
+        const allInnerTextArray = (await inventoryItemList.allInnerTexts()).map(text=>text.trim());
+    console.log("------------ allInnerTexts()----------");
+    console.log(allInnerTextArray);
+
+    //all() = Returns an array of individual Locator objects
+        const itemsList = await inventoryItemList.all();
+    console.log("-------all()-----------");
+    let totalPrice = 0;
+    for(const item of itemsList){
+       const itemPrice = await item.locator("div.inventory_item_price").innerText();
+       const IndItemPrice = itemPrice.replace('$','');
+        console.log(IndItemPrice);
+        totalPrice += Number(IndItemPrice);
+    }
+    console.log(`Total Price of all items ${totalPrice}`)
+})
+
+
+test("TC084: @shadowdom Shadown dom handling using Playwright" , async({page}) => {
+await page.goto("https://the-internet.herokuapp.com/shadowdom");
+await expect(page).toHaveTitle(/Internet/);
+await expect(page.getByRole('heading',{name:'Simple template',exact: true})).toBeVisible();
+await expect(page.getByText("Let's have some different text!").first()).toContainText('have some different text');
+console.log(await page.getByText("Let's have some different text!").first().innerText());
+console.log(await page.locator('my-paragraph').count());
+const shadowHost = page.locator('my-paragraph').last();
+console.log(await shadowHost.textContent());
+console.log(await shadowHost.getByText('In a list!').innerText());
+})
+
+test("TC085: @shadowtest2 Shadow dom where shadowRoot() is open handling using Playwright", async ({page}) => {
+await page.goto("https://playwrightlab.github.io/");
+await page.getByRole('link', {name: 'Menu'}).hover();
+await expect(page.getByRole('link', {name: 'Shadow DOM', exact: true}).first()).toBeVisible();
+await page.getByRole('link', {name: 'Shadow DOM', exact: true}).first().click();
+await expect(page.getByTestId("shadowTitle")).toBeVisible();
+const shadowHost = page.getByTestId("shadowHost", {exact: true})
+//Locate using Shadow Host
+await shadowHost.getByRole('textbox', {name: 'Type inside shadow DOM'}).fill('shadow dom');
+//Locate an element inside Shadow DOM without using shadow host
+// await page.getByRole('textbox', {name: 'Type inside shadow DOM'}).fill('shadow dom');
+const entValue = await page.getByRole('textbox', {name: 'Type inside shadow DOM'}).inputValue();
+console.log(entValue);
+await page.getByRole('button', {name: 'Click Me', exact: true}).click();
+await expect(page.getByTestId("shadowResult")).toContainText(entValue);
+
+//Nested Shadow DOM
+const outerShadowDom = page.getByTestId("nestedShadowHost");
+await expect(outerShadowDom.getByRole('heading', {name: 'Outer Shadow DOM'})).toBeVisible();
+const InnerShadowDom = outerShadowDom.getByTestId("innerHost");
+await expect(InnerShadowDom.getByRole('heading', {name: 'Inner Shadow DOM (Nested)'})).toBeVisible();
+await InnerShadowDom.getByRole('button', {name: 'Click Inner Button'}).click();
+await expect(InnerShadowDom.getByTestId("innerResult")).toContainText("Inner button clicked at");
+})

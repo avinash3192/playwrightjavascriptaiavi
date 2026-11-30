@@ -1,6 +1,6 @@
 import { test as base,expect } from '@playwright/test';
-import LoginPage from '../POM/LoginPage.js';
-import InventoryPage from '../POM/InventoryPage.js';
+import {LoginPage} from '../POM/LoginPage.js';
+import {InventoryPage} from '../POM/InventoryPage.js';
 
 export const test = base.extend({
 
