@@ -35,4 +35,15 @@ export class InventoryPage {
         return this.swagLabsLogo;
     }
 
+
+    //returns page titl as string
+    async getInvPageTitle(){
+        return await this.page.title();
+    }
+
+    //returns page object
+    getInvPageTitleObj(){
+        return this.page;
+    }
+
 }

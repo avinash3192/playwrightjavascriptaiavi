@@ -17,3 +17,6 @@ console.log(factorialIterative1(5)); // 120
 // console.log(`Not Distinction`);
 // }
 // distinction(71,70);
+
+// npx tsx factorial.js  
+// npx tsc factorial.ts  
